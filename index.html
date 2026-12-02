@@ -10,6 +10,27 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>html,body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>Opaline Realm</title>
+<script>
+(function(){
+  var errs = [], dbg = /[?&]debug\b/.test(location.search);
+  function box(){ var d = document.getElementById('or-diag'); if (!d){ d = document.createElement('div'); d.id = 'or-diag';
+      d.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:100000;background:rgba(36,24,48,.94);color:#f7f1e9;border:1px solid #e6c589;border-radius:12px;padding:10px 12px;font:12px/1.45 -apple-system,system-ui,sans-serif;max-height:45vh;overflow:auto;white-space:pre-wrap;pointer-events:auto';
+      (document.body || document.documentElement).appendChild(d); } return d; }
+  function render(){ try {
+      var lines = [];
+      if (errs.length) lines.push('Something went wrong. Please screenshot this:', errs.join('\n'));
+      if (dbg){ var vv = window.visualViewport, q = function(s){ return document.querySelector(s); }, pr = q('#sa-t'), pb = q('#sa-b'), v = Array.prototype.filter.call(document.querySelectorAll('.view'), function(x){ return !x.hidden; }).map(function(x){ return x.id; }).join(',');
+        lines.push('inner ' + innerWidth + 'x' + innerHeight + '  vv ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + ' @' + Math.round(vv.offsetTop) : '-') + '  screen ' + screen.width + 'x' + screen.height + '  dpr ' + devicePixelRatio,
+          'safe-area top ' + (pr ? pr.offsetHeight : '?') + ' bottom ' + (pb ? pb.offsetHeight : '?') + '  scrollY ' + Math.round(scrollY) + '  doc ' + document.documentElement.scrollHeight,
+          'views: ' + (v || 'none') + '  gate hidden: ' + (q('#gate') ? q('#gate').hidden : '?') + '  header h ' + (q('.top') ? q('.top').getBoundingClientRect().top + '/' + q('.top').offsetHeight : '?'),
+          navigator.userAgent); }
+      if (lines.length) box().textContent = lines.join('\n');
+    } catch(e){} }
+  addEventListener('error', function(e){ if (!e.message) return; errs.push(e.message + '  (' + String(e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno + ')'); render(); });
+  addEventListener('unhandledrejection', function(e){ if (!dbg) return; var r = e.reason; errs.push('promise: ' + (r && (r.name + ' ' + r.message) || r)); render(); });
+  if (dbg) addEventListener('load', function(){ render(); setInterval(render, 1000); });
+})();
+</script>
 <meta name="description" content="A world of your own making: an enchanted sanctuary for art, writing and emotional well-being.">
 <link rel="icon" href="art/favicon.png">
 <link rel="apple-touch-icon" href="art/apple-touch-icon.png">
@@ -51,7 +72,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #brushcur.on{opacity:1}
 body.brush-on #scene, body.brush-on #ink{cursor:none}
 
-.app{position:relative;z-index:3;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px;pointer-events:none}
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+#sa-t,#sa-b{position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none}
+#sa-t{height:var(--sat)}#sa-b{height:var(--sab)}
+.app{position:relative;z-index:3;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:var(--sat) 40px;pointer-events:none}
 .app .view > *, .top > *{pointer-events:auto}
 .top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:12px 4px}
 body.frame-mode .top{display:none}
@@ -121,7 +145,7 @@ h3{font-size:24px}
 .door .relief svg{width:100%;height:100%}
 .door-name{font-family:var(--f-head);font-size:clamp(13.5px,1.9vh,16px);letter-spacing:.08em;font-weight:500;color:var(--pearl);text-shadow:0 1px 10px rgba(0,0,0,.9);transition:color .4s}
 .door.glow .door-name{color:#f6dfa6}
-.hall-foot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;align-items:center;gap:8px;padding-inline:max(16px,env(safe-area-inset-left,0px));text-align:center}
+.hall-foot{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 14px);display:flex;flex-direction:column;align-items:center;gap:8px;padding-inline:max(16px,env(safe-area-inset-left,0px));text-align:center}
 .whisper .wi{width:22px;height:22px;vertical-align:-4px;margin-right:9px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.8));animation:turn 60s linear infinite}
 @keyframes turn{to{transform:rotate(360deg)}}
 .whisper{background:none;border:0;padding:4px 2px;font-family:var(--f-display);font-style:italic;font-size:clamp(19px,2.6vh,23px);color:var(--pearl);text-shadow:0 2px 12px rgba(0,0,0,.95)}
@@ -367,7 +391,7 @@ textarea.parch-in::placeholder{color:#8a7560}
 .shrine-mid{position:absolute;left:0;right:0;top:var(--pt,70%);display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none}
 .phase{font-family:var(--f-display);font-style:italic;font-size:clamp(28px,4.4vh,38px);font-weight:500;min-height:1.3em;margin:0;color:var(--pearl);text-shadow:0 2px 18px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.6)}
 .count{font-family:var(--f-mark);font-size:clamp(26px,3.6vh,32px);font-weight:700;color:#f3dca6;min-height:1.3em;margin:2px 0 0;letter-spacing:.06em;line-height:1.2;text-shadow:0 0 14px rgba(243,206,140,.7),0 2px 10px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.8)}
-.shrine-foot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;align-items:center;gap:8px;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.shrine-foot{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 14px);display:flex;flex-direction:column;align-items:center;gap:8px;padding-inline:max(16px,env(safe-area-inset-left,0px))}
 .dial{display:flex;align-items:center;gap:14px}
 .dial .arrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-soft);background:rgba(20,18,32,.35);color:var(--gold);font-size:20px;line-height:1;display:grid;place-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .dial .arrow:hover{border-color:var(--gold)}
@@ -463,6 +487,7 @@ textarea.parch-in::placeholder{color:#8a7560}
   </symbol>
 </defs></svg>
 
+<i id="sa-t" aria-hidden="true"></i><i id="sa-b" aria-hidden="true"></i>
 <canvas id="scene" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 <svg id="dragon" viewBox="0 0 200 110" aria-hidden="true"><g fill="#1a1028"><use href="#dragonPath"/></g></svg>
@@ -1271,6 +1296,8 @@ const scene = {mode:3, art:null, w:1024, h:1536, labW:1, labH:1, layout:'stage',
 const cur = {rect:[0,0,1,1], amb:[.2,.2,.3], light:[1,.95,.9], warm:[1,.8,.5], tint:[1,1,1], spill:[0,0,0,0], gain:1, winAvg:[.5,.48,.56]};
 let rs = 1; const t0 = performance.now(); let light = [.5, .6], lightT = [.5, .6], lastMove = -1e9, pulse = [0, 0, -100];
 const nowS = () => (performance.now() - t0) / 1000;
+const SA = {t:0, b:0};
+function readSA(){ const a = document.getElementById('sa-t'), b = document.getElementById('sa-b'); SA.t = a ? a.offsetHeight : 0; SA.b = b ? b.offsetHeight : 0; }
 const wide = () => innerWidth >= 900 || (innerWidth >= 640 && innerWidth > innerHeight * 1.05);
 const panelW = () => Math.min(430, Math.max(300, innerWidth * .46));
 function targetRect(){
@@ -1281,15 +1308,15 @@ function targetRect(){
     return [(W - w) / 2, g.top + (g.winH - h), w, h];
   }
   if (scene.layout === 'shrine'){
-    ay = wide() ? 40 : 54; ah = H * (wide() ? .74 : .7) - ay; aw = W - 20;
+    ay = (wide() ? 40 : 54) + SA.t; ah = (H - SA.b) * (wide() ? .74 : .7) - ay + SA.t * .3; aw = W - 20;
     let w = ah * ia, h = ah; if (w > aw){ w = aw; h = aw / ia; }
     return [(W - w) / 2, ay + ah - h, w, h];
   }
-  if (scene.layout === 'peek' && !wide()){ ah = Math.max(120, H * .17); let h = ah, w = h * ia; return [(W - w) / 2, 58, w, h]; }
-  if (scene.layout === 'room' && !wide()){ ah = Math.max(200, H * .36 - 40); let h = ah, w = h * ia; if (w > W - 20){ w = W - 20; h = w / ia; } return [(W - w) / 2, 60, w, h]; }
+  if (scene.layout === 'peek' && !wide()){ ah = Math.max(120, H * .17); let h = ah, w = h * ia; return [(W - w) / 2, 58 + SA.t, w, h]; }
+  if (scene.layout === 'room' && !wide()){ ah = Math.max(200, (H - SA.t - SA.b) * .36 - 40); let h = ah, w = h * ia; if (w > W - 20){ w = W - 20; h = w / ia; } return [(W - w) / 2, 60 + SA.t, w, h]; }
   if (scene.layout === 'stage' || scene.layout === 'peek' || scene.layout === 'room'){
-    if (wide()){ const pw = panelW(), gut = W >= 900 ? 96 : 48; ax = W >= 900 ? 32 : 16; ay = W >= 900 ? 74 : 64; aw = W - pw - gut; ah = H - ay - Math.max(H >= 600 ? 80 : 40, H * .12); }
-    else { ax = 10; ay = 60; aw = W - 20; ah = Math.max(180, H * .6 - 60); }
+    if (wide()){ const pw = panelW(), gut = W >= 900 ? 96 : 48; ax = W >= 900 ? 32 : 16; ay = (W >= 900 ? 74 : 64) + SA.t; aw = W - pw - gut; ah = H - SA.b - ay - Math.max(H >= 600 ? 80 : 40, H * .12); }
+    else { ax = 10; ay = 60 + SA.t; aw = W - 20; ah = Math.max(180, (H - SA.t - SA.b) * .6 - 60); }
     let w = aw, h = aw / ia; if (h > ah){ h = ah; w = ah * ia; }
     return [ax + (aw - w) / 2, ay + ah - h, w, h];
   }
@@ -1299,7 +1326,7 @@ function targetRect(){
 }
 function hallGeom(){
   const W = innerWidth, H = innerHeight, gap = W < 480 ? 12 : 22;
-  const foot = W < 480 ? 150 : 140, dw = Math.min((W - 32 - gap * 2) / 3, 160, H * .13), dh = dw * 1.5, nameH = 30, top = wide() ? 70 : 62;
+  const foot = (W < 480 ? 150 : 140) + SA.b, dw = Math.min((W - 32 - gap * 2) / 3, 160, (H - SA.t - SA.b) * .13), dh = dw * 1.5, nameH = 30, top = (wide() ? 70 : 62) + SA.t;
   const winH = Math.max(220, H - top - (dh + nameH + 16) - foot);
   return {gap, dw, dh, top, winH, doorTop:top + winH + 12};
 }
@@ -1309,14 +1336,14 @@ function placeHall(){
 }
 function placeShrine(){
   if (scene.layout !== 'shrine') return; const r = targetRect(), H = innerHeight;
-  const lh = Math.max(260, Math.min(430, H * .47)), lw = lh * 518 / 1000;
-  const top = Math.max(70, r[1] + r[3] * .62 - lh * .62), mid = top + lh + 6;
-  const v = $('#v-lantern'); v.style.setProperty('--lt', top + 'px'); v.style.setProperty('--lw', lw + 'px'); v.style.setProperty('--chain', (top + lh * .02) + 'px'); v.style.setProperty('--pt', Math.min(mid, H - 200) + 'px');
+  const lh = Math.max(240, Math.min(430, (H - SA.t - SA.b) * .47)), lw = lh * 518 / 1000;
+  const top = Math.max(70 + SA.t, r[1] + r[3] * .62 - lh * .62), mid = top + lh + 6;
+  const v = $('#v-lantern'); v.style.setProperty('--lt', top + 'px'); v.style.setProperty('--lw', lw + 'px'); v.style.setProperty('--chain', (top + lh * .02) + 'px'); v.style.setProperty('--pt', Math.min(mid, H - 200 - SA.b) + 'px');
 }
 function syncStagePad(){
-  placeShrine(); placeHall();
+  readSA(); placeShrine(); placeHall();
   const r = targetRect();
-  document.documentElement.style.setProperty('--stage-pad', (wide() ? 8 : Math.round(r[1] + r[3] - 26)) + 'px');
+  document.documentElement.style.setProperty('--stage-pad', (wide() ? 8 : Math.round(r[1] + r[3] - 26 - SA.t)) + 'px');
 }
 function size(){
   rs = Math.min(window.devicePixelRatio || 1, 2);
@@ -2654,9 +2681,10 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('pagehide', () => vaultFlush());
 (async () => {
-  pkReady = await PK.available().catch(() => false);
+  const within = (p, ms, v) => Promise.race([p, new Promise(r => setTimeout(() => r(v), ms))]);
+  pkReady = await within(PK.available().catch(() => false), 1500, false);
   let meta = null, ok = true;
-  try { if (!crypto.subtle) throw 0; meta = await VDB.get('meta'); } catch(e){ ok = false; }
+  try { if (!crypto.subtle) throw 0; meta = await within(VDB.get('meta'), 8000, 'timeout'); if (meta === 'timeout') throw 0; } catch(e){ ok = false; }
   if (!ok){ vault.plain = true; vault.data = legacyData(); realmOpened(false); return; }
   vault.meta = meta || null;
   if (!meta){
