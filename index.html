@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#231A30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,23 +12,48 @@
 <title>Opaline Realm</title>
 <script>
 (function(){
-  var errs = [], dbg = /[?&]debug\b/.test(location.search);
-  function box(){ var d = document.getElementById('or-diag'); if (!d){ d = document.createElement('div'); d.id = 'or-diag';
-      d.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:100000;background:rgba(36,24,48,.94);color:#f7f1e9;border:1px solid #e6c589;border-radius:12px;padding:10px 12px;font:12px/1.45 -apple-system,system-ui,sans-serif;max-height:45vh;overflow:auto;white-space:pre-wrap;pointer-events:auto';
-      (document.body || document.documentElement).appendChild(d); } return d; }
+  var errs = [], dbg = /[?&]debug\b/.test(location.search), box, pre;
+  function desc(el){ if (!el) return 'none'; var c = typeof el.className === 'string' ? el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''; return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (c ? '.' + c : ''); }
+  function make(){
+    if (box) return;
+    var st = document.createElement('style');
+    st.textContent = 'html.dbg-noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.dbg-noscene #scene,html.dbg-noscene #fx{visibility:hidden!important}#or-diag button{font:600 12px -apple-system,system-ui,sans-serif;color:#231a30;background:#e6c589;border:0;border-radius:999px;padding:7px 11px;margin:6px 6px 0 0}';
+    document.head.appendChild(st);
+    box = document.createElement('div'); box.id = 'or-diag';
+    box.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:100000;background:rgba(36,24,48,.95);color:#f7f1e9;border:1px solid #e6c589;border-radius:12px;padding:10px 12px;font:12px/1.45 -apple-system,system-ui,sans-serif;max-height:60vh;overflow:auto;pointer-events:auto';
+    pre = document.createElement('div'); pre.style.whiteSpace = 'pre-wrap'; box.appendChild(pre);
+    if (dbg){
+      var row = document.createElement('div');
+      [['Hide 3D scene', function(){ document.documentElement.classList.toggle('dbg-noscene'); }], ['Turn off blur', function(){ document.documentElement.classList.toggle('dbg-noblur'); }],
+       ['Shrink panel', function(){ pre.hidden = !pre.hidden; }]].forEach(function(x){ var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = x[0]; bt.onclick = function(){ x[1](); render(); }; row.appendChild(bt); });
+      box.appendChild(row);
+    }
+    (document.body || document.documentElement).appendChild(box);
+  }
   function render(){ try {
       var lines = [];
       if (errs.length) lines.push('Something went wrong. Please screenshot this:', errs.join('\n'));
-      if (dbg){ var vv = window.visualViewport, q = function(s){ return document.querySelector(s); }, pr = q('#sa-t'), pb = q('#sa-b'), v = Array.prototype.filter.call(document.querySelectorAll('.view'), function(x){ return !x.hidden; }).map(function(x){ return x.id; }).join(',');
-        lines.push('inner ' + innerWidth + 'x' + innerHeight + '  vv ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + ' @' + Math.round(vv.offsetTop) : '-') + '  screen ' + screen.width + 'x' + screen.height + '  dpr ' + devicePixelRatio,
-          'safe-area top ' + (pr ? pr.offsetHeight : '?') + ' bottom ' + (pb ? pb.offsetHeight : '?') + '  scrollY ' + Math.round(scrollY) + '  doc ' + document.documentElement.scrollHeight,
-          'views: ' + (v || 'none') + '  gate hidden: ' + (q('#gate') ? q('#gate').hidden : '?') + '  header h ' + (q('.top') ? q('.top').getBoundingClientRect().top + '/' + q('.top').offsetHeight : '?'),
-          navigator.userAgent); }
-      if (lines.length) box().textContent = lines.join('\n');
-    } catch(e){} }
+      if (dbg){
+        var vv = window.visualViewport, q = function(s){ return document.querySelector(s); }, pr = q('#sa-t'), pb = q('#sa-b'), W = innerWidth, H = innerHeight;
+        var v = Array.prototype.filter.call(document.querySelectorAll('.view'), function(x){ return !x.hidden; }).map(function(x){ return x.id; }).join(',');
+        lines.push('inner ' + W + 'x' + H + '  vv ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + ' x' + (Math.round(vv.scale * 100) / 100) : '-') + '  screen ' + screen.width + 'x' + screen.height + '  dpr ' + devicePixelRatio);
+        lines.push('safe-area ' + (pr ? pr.offsetHeight : '?') + '/' + (pb ? pb.offsetHeight : '?') + '  doc ' + document.documentElement.scrollWidth + 'x' + document.documentElement.scrollHeight + '  views ' + (v || 'none'));
+        var g = q('#gate');
+        if (g){ var gs = getComputedStyle(g), gr = g.getBoundingClientRect(); lines.push('gate hidden ' + g.hidden + ' disp ' + gs.display + ' op ' + gs.opacity + ' vis ' + gs.visibility + ' z ' + gs.zIndex + ' rect ' + Math.round(gr.left) + ',' + Math.round(gr.top) + ' ' + Math.round(gr.width) + 'x' + Math.round(gr.height)); }
+        var hd = q('.top'); if (hd){ var hr = hd.getBoundingClientRect(), hs = getComputedStyle(hd); lines.push('header ' + Math.round(hr.left) + ',' + Math.round(hr.top) + ' ' + Math.round(hr.width) + 'x' + Math.round(hr.height) + ' op ' + hs.opacity + ' vis ' + hs.visibility); }
+        lines.push('on top: center ' + desc(document.elementFromPoint(W / 2, H / 2)) + ' | low ' + desc(document.elementFromPoint(W / 2, H * .8)) + ' | top-left ' + desc(document.elementFromPoint(40, 90)));
+        var c = q('#scene'), ctx = null; try { ctx = c && c.getContext('webgl2'); } catch(e){}
+        lines.push('scene ' + (c ? c.width + 'x' + c.height : '-') + (ctx ? ' lost ' + ctx.isContextLost() : ' no-gl'));
+        var wide = []; Array.prototype.forEach.call(document.querySelectorAll('body *'), function(el){ if (wide.length > 4 || el === box || box.contains(el)) return; var r = el.getBoundingClientRect(); if (r.width && (r.right > W + 2 || r.left < -2) && getComputedStyle(el).position !== 'fixed') wide.push(desc(el) + ' ' + Math.round(r.left) + '..' + Math.round(r.right)); });
+        lines.push('too wide: ' + (wide.join(', ') || 'nothing'));
+        lines.push('blur ' + (document.documentElement.classList.contains('dbg-noblur') ? 'OFF' : 'on') + '  scene ' + (document.documentElement.classList.contains('dbg-noscene') ? 'HIDDEN' : 'shown'));
+        lines.push(navigator.userAgent);
+      }
+      if (lines.length){ make(); pre.textContent = lines.join('\n'); }
+    } catch(e){ try { make(); pre.textContent = 'debug failed: ' + e.message; } catch(_){} } }
   addEventListener('error', function(e){ if (!e.message) return; errs.push(e.message + '  (' + String(e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno + ')'); render(); });
   addEventListener('unhandledrejection', function(e){ if (!dbg) return; var r = e.reason; errs.push('promise: ' + (r && (r.name + ' ' + r.message) || r)); render(); });
-  if (dbg) addEventListener('load', function(){ render(); setInterval(render, 1000); });
+  if (dbg) addEventListener('load', function(){ render(); setInterval(render, 1500); });
 })();
 </script>
 <meta name="description" content="A world of your own making: an enchanted sanctuary for art, writing and emotional well-being.">
