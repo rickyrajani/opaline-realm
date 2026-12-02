@@ -1,5 +1,5 @@
 /* Opaline Realm offline support. Change VERSION to make every device pick up a new release. */
-const VERSION = '20261202-101441';
+const VERSION = '20261202-103139';
 const CACHE = 'opaline-' + VERSION;
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'])).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('opaline-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
