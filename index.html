@@ -110,7 +110,7 @@ body.brush-on #scene, body.brush-on #ink{cursor:none}
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 #sa-t,#sa-b{position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none}
 #sa-t{height:var(--sat)}#sa-b{height:var(--sab)}
-.app{position:relative;z-index:3;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:var(--sat) 40px;pointer-events:none}
+.app{position:relative;z-index:3;min-height:100vh;min-height:100lvh;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:var(--sat) 40px;pointer-events:none}
 .app .view > *, .top > *{pointer-events:auto}
 .top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:12px 4px}
 body.frame-mode .top{display:none}
